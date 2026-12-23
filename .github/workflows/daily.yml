@@ -18,12 +18,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
-      - name: Move files to the top level (one time)
-        run: |
-          if [ -d BacemGarrouch ]; then
-            git mv BacemGarrouch/README.md BacemGarrouch/apparatus BacemGarrouch/assets .
-            git rm -rq project-readmes publish.sh
-          fi
       - name: Draw
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
