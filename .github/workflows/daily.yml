@@ -1,0 +1,39 @@
+name: daily run
+
+# Redraws two figures: the hero (seeded by the date) and the contribution route.
+# No third-party services; the only action used is GitHub's own checkout.
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: daily-run
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Move files to the top level (one time)
+        run: |
+          if [ -d BacemGarrouch ]; then
+            git mv BacemGarrouch/README.md BacemGarrouch/apparatus BacemGarrouch/assets .
+            git rm -rq project-readmes publish.sh
+          fi
+      - name: Draw
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m apparatus --daily
+      - name: Commit if anything changed
+        run: |
+          git add assets apparatus/data/contributions.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "daily run $(date -u +%F)"
+          git pull --rebase
+          git push
